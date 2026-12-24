@@ -3,7 +3,7 @@
 #include <stdexcept>
 #include <string>
 
-// Two versions of one kernel, each changing one thing from the version before.
+// Three versions of one kernel, each changing one thing from the version before.
 // In all of them, one thread computes one output point n:
 //
 //   phase = 2 pi (kx[m] x[n] + ky[m] y[n] + kz[m] z[n])
@@ -53,8 +53,26 @@ __global__ void fhd_step2(KERNEL_ARGS) {
     iF[n] = i;
 }
 
+// Step 3: work in cycles. sincospif(a) returns sin and cos of pi*a in one call. It
+// never multiplies by a rounded pi, so large phases should cost less and lose less.
+__global__ void fhd_step3(KERNEL_ARGS) {
+    const int n = blockIdx.x * blockDim.x + threadIdx.x;
+    if (n >= N) return;
+    const float xn = x[n], yn = y[n], zn = z[n];
+    float r = 0, i = 0;
+    for (int m = 0; m < M; ++m) {
+        const float cycles = kx[m] * xn + ky[m] * yn + kz[m] * zn;
+        float s, c;
+        sincospif(2.0f * cycles, &s, &c);
+        r += rMu[m] * c - iMu[m] * s;
+        i += iMu[m] * c + rMu[m] * s;
+    }
+    rF[n] = r;
+    iF[n] = i;
+}
+
 using Kernel = void (*)(KERNEL_ARGS);
-static const Kernel kSteps[kGpuSteps] = {fhd_step1, fhd_step2};
+static const Kernel kSteps[kGpuSteps] = {fhd_step1, fhd_step2, fhd_step3};
 
 // ---------------------------------------------------------------- host side
 
