@@ -1,0 +1,42 @@
+cmake_minimum_required(VERSION 3.24)
+project(fhd LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+find_package(OpenMP REQUIRED COMPONENTS CXX)
+
+add_library(fhd STATIC src/cpu.cpp src/cpu_reference.cpp src/scenes.cpp)
+target_include_directories(fhd PUBLIC src)
+target_link_libraries(fhd PUBLIC OpenMP::OpenMP_CXX)
+# Only the timed CPU baseline gets relaxed maths, so GCC can vectorise sin and cos.
+set_source_files_properties(src/cpu.cpp PROPERTIES
+  COMPILE_OPTIONS "-O3;-march=native;-ffast-math")
+
+include(CheckLanguage)
+check_language(CUDA)
+if(CMAKE_CUDA_COMPILER)
+  if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
+    set(CMAKE_CUDA_ARCHITECTURES native)  # build for the GPU in this machine
+  endif()
+  enable_language(CUDA)
+  set(CMAKE_CUDA_STANDARD 17)
+  target_sources(fhd PRIVATE src/kernel.cu)
+  target_compile_definitions(fhd PUBLIC HAVE_CUDA)
+else()
+  message(STATUS "No CUDA compiler found: building the CPU version only")
+endif()
+
+add_executable(test_fhd tests/test_fhd.cpp)
+target_link_libraries(test_fhd PRIVATE fhd)
+add_executable(bench_fhd bench/bench_fhd.cpp)
+target_link_libraries(bench_fhd PRIVATE fhd)
+
+enable_testing()
+add_test(NAME cpu COMMAND test_fhd cpu)
+if(CMAKE_CUDA_COMPILER)
+  foreach(step RANGE 1 1)
+    add_test(NAME gpu_step${step} COMMAND test_fhd gpu ${step})
+  endforeach()
+endif()
