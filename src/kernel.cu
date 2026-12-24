@@ -3,7 +3,8 @@
 #include <stdexcept>
 #include <string>
 
-// One thread computes one output point n:
+// Two versions of one kernel, each changing one thing from the version before.
+// In all of them, one thread computes one output point n:
 //
 //   phase = 2 pi (kx[m] x[n] + ky[m] y[n] + kz[m] z[n])
 //   rF[n] = sum over m of  rMu[m] cos(phase) - iMu[m] sin(phase)
@@ -35,8 +36,25 @@ __global__ void fhd_step1(KERNEL_ARGS) {
     }
 }
 
+// Step 2: keep the point and the running sums in registers. Memory accesses per pass
+// drop from 14 to 5: only the sample itself is read.
+__global__ void fhd_step2(KERNEL_ARGS) {
+    const int n = blockIdx.x * blockDim.x + threadIdx.x;
+    if (n >= N) return;
+    const float xn = x[n], yn = y[n], zn = z[n];
+    float r = 0, i = 0;
+    for (int m = 0; m < M; ++m) {
+        const float phase = kTwoPi * (kx[m] * xn + ky[m] * yn + kz[m] * zn);
+        const float c = cosf(phase), s = sinf(phase);
+        r += rMu[m] * c - iMu[m] * s;
+        i += iMu[m] * c + rMu[m] * s;
+    }
+    rF[n] = r;
+    iF[n] = i;
+}
+
 using Kernel = void (*)(KERNEL_ARGS);
-static const Kernel kSteps[kGpuSteps] = {fhd_step1};
+static const Kernel kSteps[kGpuSteps] = {fhd_step1, fhd_step2};
 
 // ---------------------------------------------------------------- host side
 

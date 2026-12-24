@@ -35,6 +35,6 @@ Result fhd_cpu(const Samples& s, const Points& p, Timing* t = nullptr);
 
 #ifdef HAVE_CUDA
 // step selects a version of the kernel; see kernel.cu.
-constexpr int kGpuSteps = 1;
+constexpr int kGpuSteps = 2;
 Result fhd_gpu(const Samples& s, const Points& p, Timing* t = nullptr, int step = kGpuSteps);
 #endif
