@@ -14,6 +14,9 @@ The minus sign follows from two choices: the look direction points from the arra
 the source, and signals vary as exp(+j w t). An antenna nearer the source then leads
 in phase by 2 pi p . u0 / lambda, and the beamformer must remove that lead.
 
+`src/kernel.cu` holds four versions of the kernel. Each changes one thing, so its
+effect can be timed.
+
     cmake -B build && cmake --build build -j
     ctest --test-dir build --output-on-failure
     build/bench_fhd 64 2048

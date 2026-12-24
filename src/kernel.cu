@@ -3,7 +3,7 @@
 #include <stdexcept>
 #include <string>
 
-// Three versions of one kernel, each changing one thing from the version before.
+// Four versions of one kernel, each changing one thing from the version before.
 // In all of them, one thread computes one output point n:
 //
 //   phase = 2 pi (kx[m] x[n] + ky[m] y[n] + kz[m] z[n])
@@ -71,8 +71,28 @@ __global__ void fhd_step3(KERNEL_ARGS) {
     iF[n] = i;
 }
 
+// Step 4: use the GPU's built-in sine and cosine circuits. They are fast but only
+// accurate near zero. Whole cycles do not change the answer, so subtract them first
+// and the phase stays within [-pi, pi].
+__global__ void fhd_step4(KERNEL_ARGS) {
+    const int n = blockIdx.x * blockDim.x + threadIdx.x;
+    if (n >= N) return;
+    const float xn = x[n], yn = y[n], zn = z[n];
+    float r = 0, i = 0;
+    for (int m = 0; m < M; ++m) {
+        float cycles = kx[m] * xn + ky[m] * yn + kz[m] * zn;
+        cycles -= rintf(cycles);
+        const float phase = kTwoPi * cycles;
+        const float c = __cosf(phase), s = __sinf(phase);
+        r += rMu[m] * c - iMu[m] * s;
+        i += iMu[m] * c + rMu[m] * s;
+    }
+    rF[n] = r;
+    iF[n] = i;
+}
+
 using Kernel = void (*)(KERNEL_ARGS);
-static const Kernel kSteps[kGpuSteps] = {fhd_step1, fhd_step2, fhd_step3};
+static const Kernel kSteps[kGpuSteps] = {fhd_step1, fhd_step2, fhd_step3, fhd_step4};
 
 // ---------------------------------------------------------------- host side
 
