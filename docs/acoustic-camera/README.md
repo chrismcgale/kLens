@@ -12,9 +12,9 @@ web on the day of the study.
 | Item | Recommendation |
 |---|---|
 | Layout | 64 microphones, multi-arm spiral, 7 arms, 0.3 m diameter |
-| Design band | 2 kHz to 12 kHz (an assumption; change it if your sources are different) |
+| Design band | 2 kHz to 12 kHz (an assumption) |
 | Microphone | Knowles SPH0641LU4H-1, PDM, 3.072 MHz clock, 48 kHz audio |
-| Front end | ECP5-85F evaluation board (you have it) and an FT232H module on USB 2.0 |
+| Front end | ECP5-85F evaluation board (on hand) and an FT232H module on USB 2.0 |
 | Stage 2 | Buy a 16-microphone USB array (miniDSP UMA-16) and write the software first |
 
 The positions are in [results/recommended_layout_mm.csv](results/recommended_layout_mm.csv).
@@ -78,7 +78,7 @@ The next table gives the highest side lobe from 2 to 12 kHz for the best spiral 
 **Near field.** The far-field distance of this array at 12 kHz is approximately 6 m. A plane-wave
 beamformer loses 2.8 dB at 1 m and 12 kHz, and 11.8 dB at 0.5 m
 ([results/near_field.csv](results/near_field.csv)). The software must use spherical delays and a
-focus distance that you set.
+focus distance that the user sets.
 
 **Microphone errors.** The table gives the result of 100 random trials with the source at the edge
 of the field of view ([results/tolerance.csv](results/tolerance.csv)).
@@ -219,13 +219,13 @@ boards. Get both quotes in stage 4.
 
 ## Stages
 
-| Stage | Work of the software or agent | What you do by hand | Exit test |
+| Stage | Work of the software or agent | Work by hand | Exit test |
 |---|---|---|---|
-| 1. Design study | this document | Choose band, size and budget | You accept the layout |
+| 1. Design study | this document | Choose band, size and budget | The layout is accepted |
 | 2. Software with the USB array | capture, delay-and-sum, overlay, camera calibration, on the laptop | Order and plug in the array and camera. Fix them on one plate. Play test tones. Measure distances with a tape | A speaker shows at its true place in the image |
 | 3. FPGA front end, 8 microphones | PDM capture, filters, FIFO, host driver | Solder headers, wire the modules, use a scope on the clock, load the bitstream | No lost frames in 10 minutes. Same audio as a reference |
 | 4. 64-microphone board | generated, sectioned schematic, then layout | Review them, get quotes, order, inspect, power up with a current limit | All 64 channels give a signal in the correct order |
-| 5. Jetson | batched kernel, ARM64 driver, live image | Set up the Jetson, connect the cables, mount all parts | A stated frame rate that you measure |
+| 5. Jetson | batched kernel, ARM64 driver, live image | Set up the Jetson, connect the cables, mount all parts | A measured and stated frame rate |
 | 6. Calibration and measurement | calibration from known sources, test reports | Place the speaker, measure angles and distances, record conditions | The table below is complete |
 
 ## Risks
@@ -238,7 +238,7 @@ boards. Get both quotes in stage 4.
   lines plus the FIFO bus.
 - **Reflections** from walls, the table and the board itself give false sources.
 - **The camera and the array have different viewpoints.** The error changes with distance.
-  Calibrate at the distances that you use.
+  Calibrate at the distances of use.
 - **Jetson price and speed.** The price went from US$249 to US$399 in 2026
   ([source](https://physicalailab.io/en/jetson-orin-nano-super-developer-kit-price-whats-in-the-box/)),
   and the speed for this task is not measured.
