@@ -114,3 +114,9 @@ the largest value. They also check the peak and first null of a beam, and agreem
 - NaN and infinity are not checked.
 - The GPU interface copies all data on each call. It does not keep data on the card between calls.
 - The code splits large problems into launches of at most 2^30 terms. It is tested on one GPU only.
+
+## Licence
+
+Copyright 2026 Chris McGale.
+
+phasorSum is available under the [Apache License, Version 2.0](LICENSE).
