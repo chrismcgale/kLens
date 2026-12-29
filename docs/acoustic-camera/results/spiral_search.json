@@ -1,0 +1,47 @@
+{
+ "32_0.2": {
+  "arms": 5,
+  "angle_deg": 35,
+  "power": 1.0
+ },
+ "32_0.3": {
+  "arms": 9,
+  "angle_deg": 55,
+  "power": 1.0
+ },
+ "32_0.4": {
+  "arms": 9,
+  "angle_deg": 60,
+  "power": 0.75
+ },
+ "48_0.2": {
+  "arms": 7,
+  "angle_deg": 30,
+  "power": 1.0
+ },
+ "48_0.3": {
+  "arms": 5,
+  "angle_deg": 35,
+  "power": 1.0
+ },
+ "48_0.4": {
+  "arms": 9,
+  "angle_deg": 15,
+  "power": 0.5
+ },
+ "64_0.2": {
+  "arms": 7,
+  "angle_deg": 50,
+  "power": 1.0
+ },
+ "64_0.3": {
+  "arms": 7,
+  "angle_deg": 25,
+  "power": 1.0
+ },
+ "64_0.4": {
+  "arms": 5,
+  "angle_deg": 40,
+  "power": 0.75
+ }
+}
