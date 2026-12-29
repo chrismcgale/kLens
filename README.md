@@ -105,6 +105,25 @@ the figures, use Python 3.11 with the packages in `pyproject.toml`:
     python3 tools/measure.py
     python3 tools/figures.py
 
+## Planned hardware
+
+I plan two devices that use this sum: a tabletop MRI of my own design that images fruit, and an
+acoustic camera that shows where a sound comes from. For the camera, I will first write the software
+with a bought 16-microphone array, then design a 64-microphone board that an FPGA reads. Nothing is
+built yet.
+
+![Seven layouts of 64 microphones in a 0.3 m circle](docs/acoustic-camera/figures/layouts.png)
+
+*Acoustic camera, simulation only: the microphone layouts that I compared.*
+
+![Point spread function of three layouts at three frequencies](docs/acoustic-camera/figures/psf.png)
+
+*Acoustic camera, simulation only: the image of one point source for three layouts.*
+
+The best layout so far is a spiral with 7 arms and 64 microphones, 0.3 m across. In the simulation
+its beam is about 19 degrees wide at 4 kHz and 7 degrees at 12 kHz, and the side lobes are -12.4 dB
+or lower. The [design study](docs/acoustic-camera/README.md) gives the method and the limits.
+
 ## Tests and limits
 
 The tests compare the CPU baseline and each GPU version with a double-precision sum, to 10^-4 of
