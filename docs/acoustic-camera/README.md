@@ -151,8 +151,8 @@ design. It needs a closer microphone pitch and a new layout study.
 
 ### Compute load on the host
 
-This is an estimate with these values: 96 x 72 directions, 64 microphones, FFT of 1024 samples
-with no overlap, and 2 to 12 kHz (213 bins). That is 4.4 x 10^9 terms each second. The phasorSum
+This is an estimate. It uses 96 x 72 directions, 64 microphones and an FFT of 1024 samples with
+no overlap. The band of 2 to 12 kHz has 213 bins. The load is 4.4 x 10^9 terms each second. The phasorSum
 kernel did 5.4 x 10^8 terms in 2.3 ms on the laptop GPU, which was under other load. That is
 approximately 50 times the need. **No Jetson figure exists.** Measure it before you buy more for
 it. The Jetson also needs its own build of the FTDI driver (ARM64).
