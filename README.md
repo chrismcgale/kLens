@@ -1,9 +1,8 @@
 # kLens
 
-MRI reconstruction and array beamforming need the same sum of complex exponentials.
-kLens computes it with one CUDA kernel, and with a CPU baseline for comparison.
-
-    F(x_n) = sum over m of mu_m exp(+j 2 pi k_m . x_n)
+**Image reconstruction on the GPU, written in CUDA and C++.** One CUDA kernel makes images from two
+kinds of wave data: MRI scan samples and the signals of an antenna array. On an RTX 5070 Laptop GPU
+it computes 5.4 x 10^8 complex terms in 2.3 ms. A CPU version gives the reference result.
 
 ![The beam pattern of a 16 x 16 array while the steering direction moves](docs/images/steer.webp)
 
@@ -13,6 +12,10 @@ taper and with a 30 dB Taylor taper. The model is narrowband and far field, with
 elements and no coupling. The animation speed has no physical meaning.*
 
 ## MRI and beamforming terms
+
+Both uses need the same sum of complex exponentials:
+
+    F(x_n) = sum over m of mu_m exp(+j 2 pi k_m . x_n)
 
 ![Block diagram: the MRI inputs and the array inputs go into the same kernel](docs/images/diagram.svg)
 
@@ -107,18 +110,26 @@ the figures, use Python 3.11 with the packages in `pyproject.toml`:
 
 ## Planned hardware
 
-I plan two devices that use this sum: a tabletop MRI of my own design that images fruit, and an
-acoustic camera that shows where a sound comes from. For the camera, I will first write the software
-with a bought 16-microphone array, then design a 64-microphone board that an FPGA reads. Nothing is
-built yet.
+I plan two devices that use this kernel or its sum. Nothing is built yet.
+
+### Tabletop MRI
+
+A small MRI of my own design that images fruit, with the reconstruction on the GPU. The first step is
+the reconstruction of public raw MRI data, with a comparison against established libraries. The
+hardware design has not started.
+
+### Acoustic camera
+
+A camera that shows where a sound comes from. I will first write the software with a bought
+16-microphone array, then design a 64-microphone board that an FPGA reads.
 
 ![Seven layouts of 64 microphones in a 0.3 m circle](docs/acoustic-camera/figures/layouts.png)
 
-*Acoustic camera, simulation only: the microphone layouts that I compared.*
+*Simulation only: the microphone layouts that I compared.*
 
 ![Point spread function of three layouts at three frequencies](docs/acoustic-camera/figures/psf.png)
 
-*Acoustic camera, simulation only: the image of one point source for three layouts.*
+*Simulation only: the image of one point source for three layouts.*
 
 The best layout so far is a spiral with 7 arms and 64 microphones, 0.3 m across. In the simulation
 its beam is about 19 degrees wide at 4 kHz and 7 degrees at 12 kHz, and the side lobes are -12.4 dB
