@@ -12,7 +12,7 @@ Level over the direction cosines u and v. (b) Cut at the v of the steering direc
 taper and with a 30 dB Taylor taper. The model is narrowband and far field, with isotropic
 elements and no coupling. The animation speed has no physical meaning.*
 
-## One kernel, two problems
+## MRI and beamforming terms
 
 ![Block diagram: the MRI inputs and the array inputs go into the same kernel](docs/images/diagram.svg)
 
@@ -26,14 +26,14 @@ The minus sign follows from two conventions. The look direction points from the 
 source, and signals vary as exp(+j w t). An element nearer the source then leads in phase by
 2 pi p . u0 / lambda, and the beamformer must remove that lead.
 
-## Credit, and what is new
+## Sources
 
 The MRI problem and the GPU method come from the F^H d case study in *Programming Massively
 Parallel Processors* by Kirk and Hwu. The same work appears in Stone et al., "Accelerating advanced
 MRI reconstructions on GPUs", *J. Parallel Distrib. Comput.*, 2008. The direct-sum beamformer is
-also a standard method. This project has no new algorithm. It adds these items:
+also a standard method. No algorithm here is new. This repository contains:
 
-- The mapping above, so that one kernel serves both problems, with tests of the sign convention.
+- One kernel for both uses, with tests of the sign convention.
 - Four versions of the kernel, each measured.
 - A measured comparison with an FFT, for the case in which both apply.
 
@@ -49,7 +49,7 @@ The data are simulated and have no noise. They come from the exact Fourier trans
 ellipses, not from the kernel. One scale factor per image is fitted to the object. A weighted
 F^H d is not an iterative reconstruction, and it does not correct for field inhomogeneity.
 
-## Speed of the kernel
+## Kernel timing
 
 ![Throughput of the CPU baseline and the four GPU kernel versions](docs/images/kernel_steps.svg)
 
@@ -70,7 +70,7 @@ raw values are in [docs/results](docs/results).
 
 The copies and allocations add about 0.6 ms to each GPU time.
 
-## When to use an FFT
+## Comparison with an FFT
 
 For a planar array on a regular grid, a 2D FFT with zero padding gives the same pattern on a regular
 grid of directions. A test compares the two. The chart shows the time of each as the array grows,
