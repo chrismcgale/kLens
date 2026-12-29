@@ -1,0 +1,16 @@
+[project]
+name = "phasorsum-tools"
+version = "0.1.0"
+description = "Scripts that run the phasorSum programs and draw the README figures"
+requires-python = ">=3.11"
+dependencies = ["numpy", "scipy", "matplotlib", "pillow"]
+
+# The scripts run from tools/; there is no package to build.
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "NPY"]

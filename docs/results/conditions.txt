@@ -1,0 +1,5 @@
+cpu: Intel(R) Core(TM) Ultra 9 285H
+gpu: NVIDIA GeForce RTX 5070 Laptop GPU, 620.85.02
+threads: 4
+load_at_start: 4.7
+note: measured under load
