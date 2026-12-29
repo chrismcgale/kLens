@@ -10,7 +10,9 @@ Result fhd_cpu(const Samples& s, const Points& p, Timing* t) {
     Result out{std::vector<float>(N), std::vector<float>(N)};
 
     const auto start = std::chrono::steady_clock::now();
-#pragma omp parallel for schedule(static)
+// Dynamic, because laptop CPUs mix fast and slow cores: equal shares would leave the
+// fast cores waiting for the slow ones.
+#pragma omp parallel for schedule(dynamic, 64)
     for (long n = 0; n < N; ++n) {
         const float x = p.x[n], y = p.y[n], z = p.z[n];
         float r = 0, i = 0;

@@ -16,7 +16,9 @@ static double median(std::vector<double> v) {
 }
 
 static Timing measure(const Fn& f, const Samples& s, const Points& p, int runs) {
-    f(s, p, nullptr);  // warm-up, not counted
+    // Warm up for half a second, not counted, so clocks have time to rise.
+    const double start = omp_get_wtime();
+    do f(s, p, nullptr); while (omp_get_wtime() - start < 0.5);
     std::vector<double> kernel, total;
     for (int i = 0; i < runs; ++i) {
         Timing t;
@@ -30,7 +32,7 @@ static Timing measure(const Fn& f, const Samples& s, const Points& p, int runs) 
 int main(int argc, char** argv) try {
     const int side = argc > 1 ? std::atoi(argv[1]) : 64;
     const int M = argc > 2 ? std::atoi(argv[2]) : 2048;
-    const int runs = argc > 3 ? std::atoi(argv[3]) : 10;
+    const int runs = argc > 3 ? std::atoi(argv[3]) : 30;
     if (side < 1 || M < 1 || runs < 1) {
         std::fprintf(stderr, "usage: bench_fhd [grid side] [samples] [runs], all positive\n");
         return 2;
