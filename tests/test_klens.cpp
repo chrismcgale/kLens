@@ -1,5 +1,5 @@
 #include "scenes.h"
-#ifdef PHASOR_SUM_HAVE_CUDA
+#ifdef KLENS_HAVE_CUDA
 #include "../bench/fft.h"
 #endif
 #include <algorithm>
@@ -10,7 +10,7 @@
 #include <stdexcept>
 #include <string>
 
-using namespace phasor_sum;
+using namespace klens;
 
 namespace {
 
@@ -22,7 +22,7 @@ struct Backend {
 // The CPU baseline, then each GPU step. A GPU build without a usable GPU fails here.
 std::vector<Backend> backends() {
     std::vector<Backend> all{{"cpu", [](const Samples& s, const Points& p) { return sum_cpu(s, p); }}};
-#ifdef PHASOR_SUM_HAVE_CUDA
+#ifdef KLENS_HAVE_CUDA
     for (int step = 1; step <= kGpuSteps; ++step)
         all.push_back({"gpu step " + std::to_string(step), [step](const Samples& s, const Points& p) {
                            return sum_gpu(s, p, nullptr, step);
@@ -79,7 +79,7 @@ TEST_CASE("more samples than one launch takes") {
     against_reference(random_samples(3 * kSampleChunk + 5, 8, 5), cube_grid(3));
 }
 
-#ifdef PHASOR_SUM_HAVE_CUDA
+#ifdef KLENS_HAVE_CUDA
 TEST_CASE("more points than one launch takes") {
     // 2^30 terms per launch and 65536 samples per chunk give 16384 points per launch.
     const Samples s = random_samples(kSampleChunk, 4, 6);
@@ -128,7 +128,7 @@ TEST_CASE("arrays of different lengths are refused") {
         CHECK_THROWS_AS(b.run(s, cube_grid(2)), std::invalid_argument);
         CHECK_THROWS_AS(b.run(random_samples(10, 1, 1), p), std::invalid_argument);
     }
-#ifdef PHASOR_SUM_HAVE_CUDA
+#ifdef KLENS_HAVE_CUDA
     CHECK_THROWS_AS(sum_gpu({}, {}, nullptr, 0), std::invalid_argument);
     CHECK_THROWS_AS(sum_gpu({}, {}, nullptr, kGpuSteps + 1), std::invalid_argument);
 #endif
@@ -160,7 +160,7 @@ TEST_CASE("the beam points at the source") {
     }
 }
 
-#ifdef PHASOR_SUM_HAVE_CUDA
+#ifdef KLENS_HAVE_CUDA
 TEST_CASE("the direct sum and a 2D FFT give the same beam pattern") {
     const int side = 12, L = 64;
     const Samples s = array_snapshot(side, look(0.37, -0.11));

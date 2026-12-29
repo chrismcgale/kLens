@@ -11,7 +11,7 @@
 // Inputs are not checked for NaN or infinity. A float holds about 7 digits, so a phase of
 // 10^4 cycles has an error of about 10^-3 cycles.
 
-namespace phasor_sum {
+namespace klens {
 
 struct Samples {  // M inputs
     std::vector<float> kx, ky, kz, mu_re, mu_im;
@@ -41,7 +41,7 @@ Result sum_reference(const Samples& s, const Points& p);
 // Single precision, all OpenMP threads, vectorised. The baseline for any speedup.
 Result sum_cpu(const Samples& s, const Points& p, Timing* t = nullptr);
 
-#ifdef PHASOR_SUM_HAVE_CUDA
+#ifdef KLENS_HAVE_CUDA
 // `step` selects a version of the kernel; see kernel.cu.
 inline constexpr int kGpuSteps = 4;
 Result sum_gpu(const Samples& s, const Points& p, Timing* t = nullptr, int step = kGpuSteps);
@@ -51,4 +51,4 @@ Result sum_gpu(const Samples& s, const Points& p, Timing* t = nullptr, int step 
 // this limit, a float running sum stops growing at 2^24.
 inline constexpr std::size_t kSampleChunk = 1 << 16;
 
-}  // namespace phasor_sum
+}  // namespace klens

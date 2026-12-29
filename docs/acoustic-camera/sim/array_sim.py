@@ -5,7 +5,7 @@ diffraction. The beam power for a source at u0, steered to u, depends only on du
 
     P(du) = |(1/M) sum_m exp(-j 2 pi (f / c) p_m . du)|^2
 
-This is the phasorSum sum with k_m = -p_m [m] and x_n = du_n f / c [1/m], so one kernel call
+This is the kLens sum with k_m = -p_m [m] and x_n = du_n f / c [1/m], so one kernel call
 holds all frequencies of one layout. du is sampled on a polar grid of radius 1 + sin(FOV),
 which covers each source and each look direction within the field of view.
 """
@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[3]
-BINARY = ROOT / "build" / "phasorsum_run"
+BINARY = ROOT / "build" / "klens_run"
 
 C = 343.0  # speed of sound at 20 degC [m/s]
 FOV_HALF_DEG = 35.0  # assumed half angle of the camera
@@ -35,7 +35,7 @@ def polar_grid(n_r: int = N_R, n_phi: int = N_PHI, du_max: float = DU_MAX):
     return r, phi, xy  # xy: (n_r, n_phi, 2)
 
 
-def phasor_sum(k: np.ndarray, mu: np.ndarray, x: np.ndarray, backend: str) -> np.ndarray:
+def klens_sum(k: np.ndarray, mu: np.ndarray, x: np.ndarray, backend: str) -> np.ndarray:
     """F(x_n) = sum_m mu_m exp(j 2 pi k_m . x_n). k: (M, 3), mu: (M,), x: (N, 3)."""
     if backend == "numpy":
         out = np.empty(len(x), np.complex128)
@@ -58,7 +58,7 @@ def psf(pos: np.ndarray, freqs, backend: str, n_r: int = N_R, n_phi: int = N_PHI
     flat = xy.reshape(-1, 2)
     x = np.concatenate([np.column_stack([flat * f / C, np.zeros(len(flat))]) for f in freqs])
     k = np.column_stack([-pos, np.zeros(len(pos))])
-    total = phasor_sum(k, np.ones(len(pos), np.complex128), x, backend)
+    total = klens_sum(k, np.ones(len(pos), np.complex128), x, backend)
     return (np.abs(total) / len(pos)).reshape(len(freqs), n_r, n_phi) ** 2
 
 

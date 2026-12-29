@@ -1,9 +1,9 @@
 #pragma once
-#include "phasor_sum.h"
+#include "klens.h"
 #include <algorithm>
 #include <cmath>
 
-namespace phasor_sum {
+namespace klens {
 
 // Random k in [-kmax, kmax] cycles per unit length, random mu in [-1, 1].
 Samples random_samples(std::size_t M, float kmax, unsigned seed);
@@ -29,4 +29,4 @@ Samples array_snapshot(int side, Direction source);
 // Look directions with z >= 0 on a steps x steps grid of u, v in [-1, 1]. steps >= 2.
 Points look_grid(int steps);
 
-}  // namespace phasor_sum
+}  // namespace klens

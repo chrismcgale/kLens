@@ -1,7 +1,7 @@
-#include "phasor_sum.h"
+#include "klens.h"
 #include <stdexcept>
 
-namespace phasor_sum {
+namespace klens {
 
 void check_inputs(const Samples& s, const Points& p) {
     const std::size_t M = s.kx.size(), N = p.x.size();
@@ -11,4 +11,4 @@ void check_inputs(const Samples& s, const Points& p) {
         throw std::invalid_argument("point arrays differ in length");
 }
 
-}  // namespace phasor_sum
+}  // namespace klens

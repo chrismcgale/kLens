@@ -1,7 +1,7 @@
 [project]
-name = "phasorsum-tools"
+name = "klens-tools"
 version = "0.1.0"
-description = "Scripts that run the phasorSum programs and draw the README figures"
+description = "Scripts that run the kLens programs and draw the README figures"
 requires-python = ">=3.11"
 dependencies = ["numpy", "scipy", "matplotlib", "pillow"]
 

@@ -4,7 +4,7 @@
 // Element i sits at (i - c) / 2 wavelengths, c = (side - 1) / 2. At u = 2a / L the phase of
 // k . x is -(i - c) a / L cycles. So the sum is a forward FFT of the samples, padded with
 // zeros to L x L, times a unit factor that does not change the magnitude.
-#include "phasor_sum.h"
+#include "klens.h"
 #include <chrono>
 #include <cufft.h>
 #include <cuda_runtime.h>
@@ -26,8 +26,8 @@ public:
 
     // The samples must be in the order of array_snapshot: index i * side + j, side <= L.
     // kernel_ms covers the transform alone, total_ms also the copies.
-    const std::vector<cufftComplex>& run(const phasor_sum::Samples& s, int side,
-                                         phasor_sum::Timing* t = nullptr) {
+    const std::vector<cufftComplex>& run(const klens::Samples& s, int side,
+                                         klens::Timing* t = nullptr) {
         check(side <= L_ && s.size() == std::size_t(side) * side, "array does not fit the FFT");
         using clock = std::chrono::steady_clock;
         const auto ms = [](clock::duration d) {
@@ -57,8 +57,8 @@ public:
 
     // All L x L directions of the FFT as points for the direct sum. kz is 0 for a planar
     // array, so z does not matter.
-    static phasor_sum::Points points(int L) {
-        phasor_sum::Points p;
+    static klens::Points points(int L) {
+        klens::Points p;
         for (int a = 0; a < L; ++a)
             for (int b = 0; b < L; ++b) {
                 p.x.push_back(float(cosine(a, L)));

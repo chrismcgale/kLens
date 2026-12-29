@@ -1,8 +1,8 @@
-#include "phasor_sum.h"
+#include "klens.h"
 #include <cmath>
 #include <numbers>
 
-namespace phasor_sum {
+namespace klens {
 
 Result sum_reference(const Samples& s, const Points& p) {
     check_inputs(s, p);
@@ -23,4 +23,4 @@ Result sum_reference(const Samples& s, const Points& p) {
     return out;
 }
 
-}  // namespace phasor_sum
+}  // namespace klens

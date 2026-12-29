@@ -39,7 +39,7 @@ Q 7.2 11.82 7.2 17.364
 L 7.2 66.336 
 Q 7.2 71.88 12.82464 71.88 
 z
-" clip-path="url(#p668fdd537c)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#p6ba2cc4daf)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 12.82464 168.9 
@@ -52,7 +52,7 @@ Q 7.2 94.98 7.2 100.524
 L 7.2 163.356 
 Q 7.2 168.9 12.82464 168.9 
 z
-" clip-path="url(#p668fdd537c)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#p6ba2cc4daf)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
     <path d="M 219.06144 122.7 
@@ -65,7 +65,7 @@ Q 213.4368 58.02 213.4368 63.564
 L 213.4368 117.156 
 Q 213.4368 122.7 219.06144 122.7 
 z
-" clip-path="url(#p668fdd537c)" style="fill: #eeeeee; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#p6ba2cc4daf)" style="fill: #eeeeee; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_5">
     <path d="M 397.17504 71.88 
@@ -78,7 +78,7 @@ Q 391.5504 25.68 391.5504 31.224
 L 391.5504 66.336 
 Q 391.5504 71.88 397.17504 71.88 
 z
-" clip-path="url(#p668fdd537c)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#p6ba2cc4daf)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_6">
     <path d="M 397.17504 155.04 
@@ -91,7 +91,7 @@ Q 391.5504 108.84 391.5504 114.384
 L 391.5504 149.496 
 Q 391.5504 155.04 397.17504 155.04 
 z
-" clip-path="url(#p668fdd537c)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#p6ba2cc4daf)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
     <!-- MRI scan -->
@@ -2017,7 +2017,7 @@ L 384.815739 129.448576
   </g>
  </g>
  <defs>
-  <clipPath id="p668fdd537c">
+  <clipPath id="p6ba2cc4daf">
    <rect x="7.2" y="7.2" width="468.72" height="166.32"/>
   </clipPath>
  </defs>

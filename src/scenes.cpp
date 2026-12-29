@@ -3,7 +3,7 @@
 #include <random>
 #include <stdexcept>
 
-namespace phasor_sum {
+namespace klens {
 
 Samples random_samples(std::size_t M, float kmax, unsigned seed) {
     std::mt19937 gen(seed);
@@ -64,4 +64,4 @@ Points look_grid(int steps) {
     return p;
 }
 
-}  // namespace phasor_sum
+}  // namespace klens

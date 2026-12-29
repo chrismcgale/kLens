@@ -1,4 +1,4 @@
-#include "phasor_sum.h"
+#include "klens.h"
 #include <algorithm>
 #include <chrono>
 #include <numbers>
@@ -18,7 +18,7 @@
 // One launch covers the points [n0, n1) and M samples, and adds to re and im. The host
 // splits large problems into several launches.
 
-namespace phasor_sum {
+namespace klens {
 namespace {
 
 constexpr int kBlockSize = 256;
@@ -185,4 +185,4 @@ Result sum_gpu(const Samples& s, const Points& p, Timing* t, int step) {
     return out;
 }
 
-}  // namespace phasor_sum
+}  // namespace klens

@@ -8,7 +8,7 @@
 #include <functional>
 #include <omp.h>
 
-using namespace phasor_sum;
+using namespace klens;
 using Fn = std::function<Result(const Samples&, const Points&, Timing*)>;
 
 int main(int argc, char** argv) try {
@@ -33,7 +33,7 @@ int main(int argc, char** argv) try {
         std::fflush(stdout);
     };
     row("cpu", omp_get_max_threads(), sum_cpu);
-#ifdef PHASOR_SUM_HAVE_CUDA
+#ifdef KLENS_HAVE_CUDA
     const char* names[kGpuSteps] = {"gpu_step1", "gpu_step2", "gpu_step3", "gpu_step4"};
     for (int step = 1; step <= kGpuSteps; ++step)
         row(names[step - 1], 0, [step](const Samples& a, const Points& b, Timing* t) {

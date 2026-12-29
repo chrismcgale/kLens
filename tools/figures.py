@@ -2,7 +2,7 @@
 
 Usage: python3 tools/figures.py [steer mri diagram steps fft]
 
-The animations run build/phasorsum_run on the GPU. The charts read docs/results/*.csv,
+The animations run build/klens_run on the GPU. The charts read docs/results/*.csv,
 which tools/measure.py writes.
 """
 
@@ -24,14 +24,14 @@ IMAGES = ROOT / "docs" / "images"
 RESULTS = ROOT / "docs" / "results"
 
 
-def phasor_sum(k: np.ndarray, mu: np.ndarray, x: np.ndarray) -> np.ndarray:
+def klens_sum(k: np.ndarray, mu: np.ndarray, x: np.ndarray) -> np.ndarray:
     """F(x_n) = sum_m mu_m exp(+j 2 pi k_m . x_n), computed by the GPU kernel."""
     samples = np.column_stack([k, mu.real, mu.imag]).astype(np.float32)
     with tempfile.TemporaryDirectory() as tmp:
         files = [str(Path(tmp) / name) for name in ("samples", "points", "result")]
         samples.tofile(files[0])
         x.astype(np.float32).tofile(files[1])
-        subprocess.run([str(ROOT / "build" / "phasorsum_run"), "gpu", *files], check=True)
+        subprocess.run([str(ROOT / "build" / "klens_run"), "gpu", *files], check=True)
         out = np.fromfile(files[2], dtype=np.float32).reshape(-1, 2)
     return out[:, 0] + 1j * out[:, 1]
 
@@ -70,7 +70,7 @@ def steer() -> None:
         fig.subplots_adjust(left=0.07, right=0.98, bottom=0.14, top=0.83, wspace=0.42)
 
         w = tapers["Taylor taper"]
-        level = np.abs(phasor_sum(k, w * phase, grid)) / w.sum()
+        level = np.abs(klens_sum(k, w * phase, grid)) / w.sum()
         image = np.full(u.shape, np.nan)
         image[inside] = 20 * np.log10(level + 1e-6)
         shown = left.imshow(
@@ -84,7 +84,7 @@ def steer() -> None:
         for (name, weight), colour in zip(
             tapers.items(), [style.VERMILION, style.BLUE], strict=True
         ):
-            gain = np.abs(phasor_sum(k, weight * phase, cut)) / weight.sum()
+            gain = np.abs(klens_sum(k, weight * phase, cut)) / weight.sum()
             gain = np.where(cut_u**2 + vs**2 <= 1, 20 * np.log10(gain + 1e-6), np.nan)
             right.plot(cut_u, gain, color=colour, label=name)
         right.axvline(us, color="black", linestyle="--", linewidth=0.7, label="steering direction")
@@ -153,7 +153,7 @@ def mri() -> None:
         ky = np.outer(np.sin(angle[done:n]), radius).ravel()
         # Density weight |k|: radial spokes crowd the centre of k-space.
         d = object_spectrum(kx, ky) * np.abs(np.tile(radius, n - done))
-        total += phasor_sum(np.column_stack([kx, ky, np.zeros(kx.size)]), d, points)
+        total += klens_sum(np.column_stack([kx, ky, np.zeros(kx.size)]), d, points)
         done = n
         image = total.real.reshape(side, side).copy()  # .real is a view
         image *= np.sum(image * truth) / np.sum(image**2)  # one least-squares scale

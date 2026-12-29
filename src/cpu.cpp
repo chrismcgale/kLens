@@ -1,10 +1,10 @@
-#include "phasor_sum.h"
+#include "klens.h"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <numbers>
 
-namespace phasor_sum {
+namespace klens {
 
 Result sum_cpu(const Samples& s, const Points& p, Timing* t) {
     check_inputs(s, p);
@@ -43,4 +43,4 @@ Result sum_cpu(const Samples& s, const Points& p, Timing* t) {
     return out;
 }
 
-}  // namespace phasor_sum
+}  // namespace klens

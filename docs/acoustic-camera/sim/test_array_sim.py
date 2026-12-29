@@ -14,7 +14,7 @@ def test_two_microphones_give_the_closed_form():
     assert power == pytest.approx(exact, abs=1e-9)
 
 
-@pytest.mark.skipif(not sim.BINARY.exists(), reason="phasorsum_run is not built")
+@pytest.mark.skipif(not sim.BINARY.exists(), reason="klens_run is not built")
 def test_kernel_agrees_with_numpy():
     pos = sim.multi_spiral(64, 0.3, 7, 25, 1.0)
     freqs = [2000, 12000, 20000]

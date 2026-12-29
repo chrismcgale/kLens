@@ -7,7 +7,7 @@
 #include <cstdio>
 #include <exception>
 
-using namespace phasor_sum;
+using namespace klens;
 
 int main(int argc, char** argv) try {
     const int L = argc > 1 ? positive_int(argv[1]) : 256;

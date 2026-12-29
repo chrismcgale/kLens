@@ -1,7 +1,7 @@
-# phasorSum
+# kLens
 
 MRI reconstruction and array beamforming need the same sum of complex exponentials.
-phasorSum computes it with one CUDA kernel, and with a CPU baseline for comparison.
+kLens computes it with one CUDA kernel, and with a CPU baseline for comparison.
 
     F(x_n) = sum over m of mu_m exp(+j 2 pi k_m . x_n)
 
@@ -97,9 +97,9 @@ toolkit and an NVIDIA GPU. Without a CUDA compiler, CMake builds the CPU version
     cmake -B build && cmake --build build -j
     ctest --test-dir build --output-on-failure
     build/bench_sum 64 2048
-    build/phasorsum_run gpu samples.f32 points.f32 result.f32
+    build/klens_run gpu samples.f32 points.f32 result.f32
 
-[apps/phasorsum_run.cpp](apps/phasorsum_run.cpp) gives the file format. To measure again and draw
+[apps/klens_run.cpp](apps/klens_run.cpp) gives the file format. To measure again and draw
 the figures, use Python 3.11 with the packages in `pyproject.toml`:
 
     python3 tools/measure.py
@@ -119,4 +119,4 @@ the largest value. They also check the peak and first null of a beam, and agreem
 
 Copyright 2026 Chris McGale.
 
-phasorSum is available under the [Apache License, Version 2.0](LICENSE).
+kLens is available under the [Apache License, Version 2.0](LICENSE).

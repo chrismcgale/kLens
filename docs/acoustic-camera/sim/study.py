@@ -2,7 +2,7 @@
 
 Usage: OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4 python3 study.py [--backend gpu|cpu|numpy]
 
-The spiral search runs in NumPy on 4 processes. The tables use the phasorSum kernel.
+The spiral search runs in NumPy on 4 processes. The tables use the kLens kernel.
 
 All random draws are seeded. The multi-arm spiral is chosen by a search over arm count,
 spiral angle and radial rule, on the worst side lobe level over the design band.
@@ -88,7 +88,7 @@ def tolerance(pos, backend, freqs=(2000, 6000, 12000), trials=100):
             phase = np.radians(rng.uniform(-phase_deg, phase_deg, len(pos)))
             shift = rng.uniform(-pos_err, pos_err, pos.shape)
             mu = gain * np.exp(1j * (phase + 2 * np.pi * f / sim.C * (shift @ u0)))
-            total = sim.phasor_sum(k, mu, x, backend)
+            total = sim.klens_sum(k, mu, x, backend)
             power = (np.abs(total) / gain.sum()).reshape(128, 120) ** 2
             peaks.append(10 * np.log10(power[0, 0]))
             levels.append(sim.metrics(power / power[0, 0])[1])

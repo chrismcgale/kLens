@@ -63,10 +63,10 @@ The next table gives the highest side lobe from 2 to 12 kHz for the best spiral 
 | 48 | -12.5 dB | -10.9 dB | -9.6 dB |
 | 64 | -14.8 dB | -12.4 dB | -11.1 dB |
 
-- **64 and not 48 or 32.** More microphones give lower side lobes. The added cost is small, but
-  the board has more work.
-- **0.3 m and not 0.2 m.** At 4 kHz the beam is 19° wide, and at 0.2 m it is 27° wide. The price
-  is 2.4 dB of side lobe level.
+- **Microphone count: 64.** More microphones give lower side lobes than 48 or 32. The added cost
+  is small, but the board has more work.
+- **Diameter: 0.3 m.** At 4 kHz the beam is 19° wide, and at 0.2 m it is 27° wide. The price of
+  0.3 m is 2.4 dB of side lobe level.
 - **Above 12 kHz** the side lobes of the recommended layout are -7.6 dB to -7.7 dB. The search did
   not use these frequencies.
 - **Below 2 kHz** the beam is wider than 38°. An array of this size cannot separate sources there.
@@ -91,9 +91,9 @@ of the field of view ([results/tolerance.csv](results/tolerance.csv)).
 
 The error sizes are assumptions. The simulation samples this table on a coarser grid.
 
-### Where the phasorSum kernel fits
+### Use of the kLens kernel
 
-The point spread function is the phasorSum sum, with `k_m = -p_m` in metres and
+The point spread function is the kLens sum, with `k_m = -p_m` in metres and
 `x_n = du_n f / c`. One kernel call holds all frequencies of a layout. A test compares the kernel
 with NumPy. The layout search uses NumPy, because it starts many small problems.
 
@@ -152,12 +152,12 @@ design. It needs a closer microphone pitch and a new layout study.
 ### Compute load on the host
 
 This is an estimate. It uses 96 x 72 directions, 64 microphones and an FFT of 1024 samples with
-no overlap. The band of 2 to 12 kHz has 213 bins. The load is 4.4 x 10^9 terms each second. The phasorSum
+no overlap. The band of 2 to 12 kHz has 213 bins. The load is 4.4 x 10^9 terms each second. The kLens
 kernel did 5.4 x 10^8 terms in 2.3 ms on the laptop GPU, which was under other load. That is
 approximately 50 times the need. **No Jetson figure exists.** Measure it before you buy more for
 it. The Jetson also needs its own build of the FTDI driver (ARM64).
 
-## Ready USB array for stage 2
+## USB array for stage 2
 
 The [miniDSP UMA-16 v2](https://www.minidsp.com/products/usb-audio-interface/uma-16-microphone-array)
 has 16 microphones in a 4 x 4 grid at 42 mm
@@ -263,7 +263,7 @@ of trials with each result.
 
 ## Run the simulation again
 
-You need Python 3.11 or later with NumPy, Matplotlib and pytest. Build phasorSum first (see the
+You need Python 3.11 or later with NumPy, Matplotlib and pytest. Build kLens first (see the
 main README). Without the GPU, use `--backend numpy`.
 
     cd docs/acoustic-camera/sim

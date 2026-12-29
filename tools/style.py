@@ -30,7 +30,7 @@ def apply() -> None:
             "ytick.direction": "in",
             "legend.frameon": False,
             "lines.linewidth": 0.9,
-            "svg.hashsalt": "phasorSum",
+            "svg.hashsalt": "kLens",
         }
     )
 

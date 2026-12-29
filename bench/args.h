@@ -1,5 +1,5 @@
 #pragma once
-#include "phasor_sum.h"
+#include "klens.h"
 #include <algorithm>
 #include <charconv>
 #include <chrono>
@@ -36,7 +36,7 @@ Spread measure(const F& once, int runs) {
     while (clock::now() - start < std::chrono::milliseconds(500));
     std::vector<double> kernel, total;
     for (int i = 0; i < runs; ++i) {
-        const phasor_sum::Timing t = once();
+        const klens::Timing t = once();
         kernel.push_back(t.kernel_ms);
         total.push_back(t.total_ms);
     }

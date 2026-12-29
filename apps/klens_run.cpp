@@ -1,10 +1,10 @@
-// Usage: phasorsum_run cpu|gpu samples.f32 points.f32 result.f32
+// Usage: klens_run cpu|gpu samples.f32 points.f32 result.f32
 //
 // The files hold raw 32-bit floats in the byte order of this machine.
 //   samples: M rows of kx ky kz mu_re mu_im
 //   points:  N rows of x y z
 //   result:  N rows of re im
-#include "phasor_sum.h"
+#include "klens.h"
 #include <cstdio>
 #include <exception>
 #include <filesystem>
@@ -28,9 +28,9 @@ std::vector<float> read_rows(const std::string& path, std::size_t columns) {
 }  // namespace
 
 int main(int argc, char** argv) try {
-    using namespace phasor_sum;
+    using namespace klens;
     if (argc != 5) {
-        std::fprintf(stderr, "usage: phasorsum_run cpu|gpu samples.f32 points.f32 result.f32\n");
+        std::fprintf(stderr, "usage: klens_run cpu|gpu samples.f32 points.f32 result.f32\n");
         return 2;
     }
     const std::string which = argv[1];
@@ -51,7 +51,7 @@ int main(int argc, char** argv) try {
     }
     Result r;
     if (which == "cpu") r = sum_cpu(s, p);
-#ifdef PHASOR_SUM_HAVE_CUDA
+#ifdef KLENS_HAVE_CUDA
     else if (which == "gpu") r = sum_gpu(s, p);
 #endif
     else throw std::runtime_error("'" + which + "' is not available in this build");
