@@ -1,5 +1,7 @@
-#include "fhd.h"
+#include "phasor_sum.h"
+#include <algorithm>
 #include <chrono>
+#include <numbers>
 #include <stdexcept>
 #include <string>
 
@@ -7,76 +9,88 @@
 // In all of them, one thread computes one output point n:
 //
 //   phase = 2 pi (kx[m] x[n] + ky[m] y[n] + kz[m] z[n])
-//   rF[n] = sum over m of  rMu[m] cos(phase) - iMu[m] sin(phase)
-//   iF[n] = sum over m of  iMu[m] cos(phase) + rMu[m] sin(phase)
+//   re[n] += sum over m of  mu_re[m] cos(phase) - mu_im[m] sin(phase)
+//   im[n] += sum over m of  mu_im[m] cos(phase) + mu_re[m] sin(phase)
 //
 // The parallel loop is over n because each thread then writes only its own output.
 // Parallel over m, every thread would add to every output and need atomics.
+//
+// One launch covers the points [n0, n1) and M samples, and adds to re and im. The host
+// splits large problems into several launches.
+
+namespace phasor_sum {
+namespace {
 
 constexpr int kBlockSize = 256;
-constexpr float kTwoPi = 6.2831853f;
+constexpr float kTwoPi = 2.0f * std::numbers::pi_v<float>;
+// Bounds the time of one launch: the display watchdog stops a kernel that runs for seconds.
+constexpr long long kTermsPerLaunch = 1LL << 30;
 
-#define KERNEL_ARGS                                                              \
-    int N, int M, const float *kx, const float *ky, const float *kz,             \
-    const float *rMu, const float *iMu, const float *x, const float *y,          \
-    const float *z, float *rF, float *iF
+#define KERNEL_ARGS                                                                       \
+    int n0, int n1, int M, const float *kx, const float *ky, const float *kz,             \
+    const float *mu_re, const float *mu_im, const float *x, const float *y,               \
+    const float *z, float *re, float *im
 
-// Step 1: the CPU loop, unchanged. Every pass reads and writes rF[n] and iF[n] in
-// GPU memory, because the compiler must assume the pointers could overlap.
-__global__ void fhd_step1(KERNEL_ARGS) {
-    const int n = blockIdx.x * blockDim.x + threadIdx.x;
-    if (n >= N) return;  // N need not be a multiple of the block size
-    rF[n] = 0;
-    iF[n] = 0;
+// Step 1: the plain loop. Every pass reads and writes re[n] and im[n] in GPU memory,
+// because the compiler must assume that the pointers could overlap.
+__global__ void sum_step1(KERNEL_ARGS) {
+    const int n = n0 + blockIdx.x * blockDim.x + threadIdx.x;
+    if (n >= n1) return;  // the range need not be a multiple of the block size
+    // The earlier chunks wait aside, so that the running sum in memory stays small.
+    const float re_before = re[n], im_before = im[n];
+    re[n] = 0;
+    im[n] = 0;
     for (int m = 0; m < M; ++m) {
         const float phase = kTwoPi * (kx[m] * x[n] + ky[m] * y[n] + kz[m] * z[n]);
         const float c = cosf(phase), s = sinf(phase);
-        rF[n] += rMu[m] * c - iMu[m] * s;
-        iF[n] += iMu[m] * c + rMu[m] * s;
+        re[n] += mu_re[m] * c - mu_im[m] * s;
+        im[n] += mu_im[m] * c + mu_re[m] * s;
     }
+    re[n] += re_before;
+    im[n] += im_before;
 }
 
-// Step 2: keep the point and the running sums in registers. Memory accesses per pass
-// drop from 14 to 5: only the sample itself is read.
-__global__ void fhd_step2(KERNEL_ARGS) {
-    const int n = blockIdx.x * blockDim.x + threadIdx.x;
-    if (n >= N) return;
+// Step 2: keep the point and the running sums in registers. Only the sample itself is
+// read from memory in each pass.
+__global__ void sum_step2(KERNEL_ARGS) {
+    const int n = n0 + blockIdx.x * blockDim.x + threadIdx.x;
+    if (n >= n1) return;
     const float xn = x[n], yn = y[n], zn = z[n];
     float r = 0, i = 0;
     for (int m = 0; m < M; ++m) {
         const float phase = kTwoPi * (kx[m] * xn + ky[m] * yn + kz[m] * zn);
         const float c = cosf(phase), s = sinf(phase);
-        r += rMu[m] * c - iMu[m] * s;
-        i += iMu[m] * c + rMu[m] * s;
+        r += mu_re[m] * c - mu_im[m] * s;
+        i += mu_im[m] * c + mu_re[m] * s;
     }
-    rF[n] = r;
-    iF[n] = i;
+    re[n] += r;
+    im[n] += i;
 }
 
-// Step 3: work in cycles. sincospif(a) returns sin and cos of pi*a in one call. It
-// never multiplies by a rounded pi, so large phases should cost less and lose less.
-__global__ void fhd_step3(KERNEL_ARGS) {
-    const int n = blockIdx.x * blockDim.x + threadIdx.x;
-    if (n >= N) return;
+// Step 3: work in cycles. sincospif(a) returns sin and cos of pi*a in one call, and it
+// never multiplies by a rounded pi.
+__global__ void sum_step3(KERNEL_ARGS) {
+    const int n = n0 + blockIdx.x * blockDim.x + threadIdx.x;
+    if (n >= n1) return;
     const float xn = x[n], yn = y[n], zn = z[n];
     float r = 0, i = 0;
     for (int m = 0; m < M; ++m) {
         const float cycles = kx[m] * xn + ky[m] * yn + kz[m] * zn;
         float s, c;
         sincospif(2.0f * cycles, &s, &c);
-        r += rMu[m] * c - iMu[m] * s;
-        i += iMu[m] * c + rMu[m] * s;
+        r += mu_re[m] * c - mu_im[m] * s;
+        i += mu_im[m] * c + mu_re[m] * s;
     }
-    rF[n] = r;
-    iF[n] = i;
+    re[n] += r;
+    im[n] += i;
 }
 
 // Step 4: use the GPU's built-in sine and cosine circuits. They are fast but only
 // accurate near zero. Whole cycles do not change the answer, so subtract them first
 // and the phase stays within [-pi, pi].
-__global__ void fhd_step4(KERNEL_ARGS) {
-    const int n = blockIdx.x * blockDim.x + threadIdx.x;
-    if (n >= N) return;
+__global__ void sum_step4(KERNEL_ARGS) {
+    const int n = n0 + blockIdx.x * blockDim.x + threadIdx.x;
+    if (n >= n1) return;
     const float xn = x[n], yn = y[n], zn = z[n];
     float r = 0, i = 0;
     for (int m = 0; m < M; ++m) {
@@ -84,19 +98,17 @@ __global__ void fhd_step4(KERNEL_ARGS) {
         cycles -= rintf(cycles);
         const float phase = kTwoPi * cycles;
         const float c = __cosf(phase), s = __sinf(phase);
-        r += rMu[m] * c - iMu[m] * s;
-        i += iMu[m] * c + rMu[m] * s;
+        r += mu_re[m] * c - mu_im[m] * s;
+        i += mu_im[m] * c + mu_re[m] * s;
     }
-    rF[n] = r;
-    iF[n] = i;
+    re[n] += r;
+    im[n] += i;
 }
 
 using Kernel = void (*)(KERNEL_ARGS);
-static const Kernel kSteps[kGpuSteps] = {fhd_step1, fhd_step2, fhd_step3, fhd_step4};
+const Kernel kSteps[kGpuSteps] = {sum_step1, sum_step2, sum_step3, sum_step4};
 
-// ---------------------------------------------------------------- host side
-
-static void check(cudaError_t e, const char* what) {
+void check(cudaError_t e, const char* what) {
     if (e != cudaSuccess)
         throw std::runtime_error(std::string(what) + ": " + cudaGetErrorString(e));
 }
@@ -118,8 +130,15 @@ struct DeviceArray {
     }
 };
 
-Result fhd_gpu(const Samples& s, const Points& p, Timing* t, int step) {
+}  // namespace
+
+Result sum_gpu(const Samples& s, const Points& p, Timing* t, int step) {
+    check_inputs(s, p);
     if (step < 1 || step > kGpuSteps) throw std::invalid_argument("no such kernel step");
+    // Indices in the kernel are int.
+    constexpr std::size_t kMaxCount = 1u << 30;
+    if (p.size() > kMaxCount || s.size() > kMaxCount)
+        throw std::invalid_argument("more than 2^30 points or samples");
     const Kernel kernel = kSteps[step - 1];
     using clock = std::chrono::steady_clock;
     const auto ms = [](clock::duration d) {
@@ -127,25 +146,37 @@ Result fhd_gpu(const Samples& s, const Points& p, Timing* t, int step) {
     };
     const int N = int(p.size()), M = int(s.size());
     Result out{std::vector<float>(N), std::vector<float>(N)};
+    if (t) *t = {};
+    if (N == 0 || M == 0) return out;  // an empty sum is zero
 
     const auto t0 = clock::now();
-    DeviceArray kx(s.kx), ky(s.ky), kz(s.kz), rMu(s.rMu), iMu(s.iMu);
-    DeviceArray x(p.x), y(p.y), z(p.z), rF(N), iF(N);
-    // All bits set is NaN, so a point the kernel never writes fails the tests.
-    check(cudaMemset(rF.ptr, 0xFF, rF.bytes), "memset");
-    check(cudaMemset(iF.ptr, 0xFF, iF.bytes), "memset");
+    DeviceArray kx(s.kx), ky(s.ky), kz(s.kz), mu_re(s.mu_re), mu_im(s.mu_im);
+    DeviceArray x(p.x), y(p.y), z(p.z), re(N), im(N);
+    check(cudaMemset(re.ptr, 0, re.bytes), "memset");
+    check(cudaMemset(im.ptr, 0, im.bytes), "memset");
     check(cudaDeviceSynchronize(), "setup");
 
+    const int chunk = std::min(M, int(kSampleChunk));
+    // At least one block of points per launch.
+    const int points = int(std::max<long long>(kTermsPerLaunch / chunk, kBlockSize));
+
     const auto t1 = clock::now();
-    const int blocks = (N + kBlockSize - 1) / kBlockSize;
-    kernel<<<blocks, kBlockSize>>>(N, M, kx.ptr, ky.ptr, kz.ptr, rMu.ptr, iMu.ptr,
-                                   x.ptr, y.ptr, z.ptr, rF.ptr, iF.ptr);
-    check(cudaGetLastError(), "launch");
+    for (int m0 = 0; m0 < M; m0 += chunk) {
+        const int count = std::min(chunk, M - m0);
+        for (int n0 = 0; n0 < N; n0 += points) {
+            const int n1 = std::min(n0 + points, N);
+            const int blocks = (n1 - n0 + kBlockSize - 1) / kBlockSize;
+            kernel<<<blocks, kBlockSize>>>(n0, n1, count, kx.ptr + m0, ky.ptr + m0, kz.ptr + m0,
+                                           mu_re.ptr + m0, mu_im.ptr + m0, x.ptr, y.ptr, z.ptr,
+                                           re.ptr, im.ptr);
+            check(cudaGetLastError(), "launch");
+        }
+    }
     check(cudaDeviceSynchronize(), "kernel");  // launches return before the work ends
     const auto t2 = clock::now();
 
-    rF.read(out.r);
-    iF.read(out.i);
+    re.read(out.re);
+    im.read(out.im);
     const auto t3 = clock::now();
     if (t) {
         t->kernel_ms = ms(t2 - t1);
@@ -153,3 +184,5 @@ Result fhd_gpu(const Samples& s, const Points& p, Timing* t, int step) {
     }
     return out;
 }
+
+}  // namespace phasor_sum

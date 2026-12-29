@@ -1,5 +1,9 @@
 #include "scenes.h"
+#include <numbers>
 #include <random>
+#include <stdexcept>
+
+namespace phasor_sum {
 
 Samples random_samples(std::size_t M, float kmax, unsigned seed) {
     std::mt19937 gen(seed);
@@ -9,8 +13,8 @@ Samples random_samples(std::size_t M, float kmax, unsigned seed) {
         s.kx.push_back(k(gen));
         s.ky.push_back(k(gen));
         s.kz.push_back(k(gen));
-        s.rMu.push_back(a(gen));
-        s.iMu.push_back(a(gen));
+        s.mu_re.push_back(a(gen));
+        s.mu_im.push_back(a(gen));
     }
     return s;
 }
@@ -28,23 +32,24 @@ Points cube_grid(int side) {
 }
 
 Samples array_snapshot(int side, Direction u0) {
-    const double two_pi = 2.0 * std::acos(-1.0);
+    constexpr double kTwoPi = 2.0 * std::numbers::pi;
     Samples s;
     for (int i = 0; i < side; ++i)
         for (int j = 0; j < side; ++j) {
             const double px = 0.5 * (i - 0.5 * (side - 1));  // in wavelengths
             const double py = 0.5 * (j - 0.5 * (side - 1));
-            const double phase = two_pi * (px * u0.x + py * u0.y);
+            const double phase = kTwoPi * (px * u0.x + py * u0.y);
             s.kx.push_back(float(-px));
             s.ky.push_back(float(-py));
             s.kz.push_back(0.f);
-            s.rMu.push_back(float(std::cos(phase)));
-            s.iMu.push_back(float(std::sin(phase)));
+            s.mu_re.push_back(float(std::cos(phase)));
+            s.mu_im.push_back(float(std::sin(phase)));
         }
     return s;
 }
 
 Points look_grid(int steps) {
+    if (steps < 2) throw std::invalid_argument("look_grid needs at least 2 steps");
     Points p;
     for (int i = 0; i < steps; ++i)
         for (int j = 0; j < steps; ++j) {
@@ -58,3 +63,5 @@ Points look_grid(int steps) {
         }
     return p;
 }
+
+}  // namespace phasor_sum

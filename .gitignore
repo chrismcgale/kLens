@@ -1,1 +1,7 @@
 build*/
+compile_commands.json
+__pycache__/
+*.egg-info/
+.venv/
+uv.lock
+_plans/
