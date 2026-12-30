@@ -1,12 +1,13 @@
 """Draw all README figures from the output of the programs.
 
-Usage: python3 tools/figures.py [steer mri diagram steps fft]
+Usage: python3 tools/figures.py [steer mri diagram steps fft scans]
 
 The animations run build/klens_run on the GPU. The charts read docs/results/*.csv,
 which tools/measure.py writes.
 """
 
 import csv
+import os
 import subprocess
 import sys
 import tempfile
@@ -252,6 +253,31 @@ def diagram() -> None:
 # ------------------------------------------------------------------ charts
 
 
+def scans() -> None:
+    """Needs build/bench_recon, and the problem files of tools/mri_problem.py in KLENS_CACHE."""
+    panels = [
+        ("brain", "(a) brain, 96 radial readouts, 12 coils", 1),
+        ("cardiac", "(b) heart, 420 radial readouts, 26 coils", 1),
+        ("spiral", "(c) phantom, 160 spirals, 16 coils", 0),
+    ]
+    fig, axes = plt.subplots(1, 3, figsize=(9.0, 3.3))
+    for ax, (name, label, turns) in zip(axes, panels, strict=True):
+        n = np.fromfile(Path(os.environ["KLENS_CACHE"]) / f"{name}.problem", np.int64, 3)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "image"
+            command = [ROOT / "build" / "bench_recon", f"@{name}", "klens", "1e-4", "1.25"]
+            env = os.environ | {"KLENS_IMAGE": str(out)}
+            subprocess.run([*command, "0", "1", "1", "10"], env=env, check=True)
+            image = np.abs(np.fromfile(out, np.complex64).reshape(n[1], n[2]))
+        image = np.rot90(image, turns)
+        ax.imshow(image, cmap="gray", vmax=np.quantile(image, 0.998), interpolation="nearest")
+        ax.set_title(label)
+        ax.set_xticks([])
+        ax.set_yticks([])
+    fig.savefig(IMAGES / "scans.png", dpi=170, bbox_inches="tight")
+    plt.close(fig)
+
+
 def rows(name: str) -> list[dict]:
     with open(RESULTS / f"{name}.csv", newline="") as f:
         return list(csv.DictReader(f))
@@ -323,5 +349,6 @@ if __name__ == "__main__":
     style.apply()
     IMAGES.mkdir(parents=True, exist_ok=True)
     figures = {"steer": steer, "mri": mri, "diagram": diagram, "steps": steps, "fft": fft}
+    # `scans` needs the downloaded scans, so it runs only by name.
     for name in sys.argv[1:] or figures:
-        figures[name]()
+        (figures | {"scans": scans})[name]()
